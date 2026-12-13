@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databases | Kaylee Anderson</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Kaylee Anderson</h1>
+        <p>Computer Science ePortfolio</p>
+        <p>Southern New Hampshire University | CS 499 Capstone</p>
+    </header>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="code-review.html">Code Review</a>
+        <a href="software-engineering.html">Software Engineering</a>
+        <a href="algorithms.html">Algorithms and Data Structures</a>
+        <a href="databases.html" class="active" aria-current="page">Databases</a>
+    </nav>
+    <main>
+        <section>
+            <h2>Enhancement Three: Databases</h2>
+            <h3>Artifact Description</h3>
+            <p>The artifact I selected is my Weight Tracker application, originally created in 2025 for CS 360: Mobile Architecture and Programming. It is an Android application developed in Java using Android Studio and SQLite. Users can create accounts, log in, manage weight records, set goals, and receive optional SMS notifications. My previous capstone enhancements added reusable input validation, a progress dashboard, statistics, and sorting options.</p>
+            <h3>Justification and Enhancements</h3>
+            <p>I selected this artifact because the database supports nearly every feature of the application. The original version stored passwords in plaintext and deleted existing tables during an upgrade. Improving these areas allowed me to apply database design, security, and data integrity principles to a working application.</p>
+            <p>I implemented a parameterized date-range query using the selection user_id = ? AND date_text BETWEEN ? AND ?. Dates are stored in YYYY-MM-DD format, allowing chronological comparison. BETWEEN includes both endpoints, and binding the user ID and dates as arguments separates values from SQL instructions. The results are ordered by date and record ID. The interface provides start and end date selectors, rejects reversed ranges, and allows users to clear the filter. Statistics and sorting use the filtered records, while the progress dashboard continues to use the complete history.</p>
+            <p>To improve authentication, I created a reusable PasswordUtils class using PBKDF2WithHmacSHA256 with 600,000 iterations, a random 128-bit salt, and a 256-bit derived hash. Registration stores the hash and salt rather than the original password. Login retrieves these values by username, derives a hash from the entered password, and compares the hashes using MessageDigest.isEqual(). Unique salts reduce the usefulness of precomputed password hashes, while the iteration count increases the cost of password guessing.</p>
+            <h3>Database Migration and Security</h3>
+            <p>I increased the database version from 1 to 2 and replaced the destructive upgrade process with an ALTER TABLE migration that adds a password salt column. Existing passwords are converted to salted hashes while preserving account IDs, weight records, and goals. SQLiteOpenHelper runs the upgrade within a transaction, so an exception during migration prevents the incomplete upgrade from being committed. This provides a safer approach than deleting and recreating tables. I verified successful migration, although I did not deliberately simulate a migration failure to test rollback.</p>
+            <p>I also changed weight update and deletion queries to require both the record ID and the current user ID. This adds a database-level ownership condition rather than relying only on which records are displayed. I removed logging statements that exposed weight statistics, goal weights, and phone numbers. These improvements helped me understand that protecting data requires attention to access controls and logging as well as authentication.</p>
+            <h3>Reflection and Testing</h3>
+            <p>One of the biggest challenges was getting the Android emulator to work. The original emulator repeatedly restarted and appeared offline. I also encountered a Gradle and Java compatibility issue. Creating a new Pixel 6 emulator running Android 15 allowed me to continue testing. Before upgrading the database, I backed up the version 1 database to verify that existing information was preserved.</p>
+            <p>I learned that database changes must be planned around existing user information. Testing an existing account after migration and creating a second account helped me evaluate the changes beyond simply confirming that the application built successfully.</p>
+            <div class="table-container"><table>
+                <tr><th>Test</th><th>Confirmed result</th></tr>
+                <tr><td>Date filtering</td><td>Six tests passed, including inclusive dates, empty results, invalid ranges, clearing, sorting, and statistics.</td></tr>
+                <tr><td>Migration</td><td>Existing login, 150, 155, and 165 lb records, and 140 lb goal preserved.</td></tr>
+                <tr><td>Authentication</td><td>Distinct hashes and salts observed; valid login accepted; invalid login and duplicate registration rejected.</td></tr>
+                <tr><td>Record ownership</td><td>Separate account histories and normal edit/delete tests passed. Adversarial cross-user modification was not directly tested.</td></tr>
+                <tr><td>Regression</td><td>Weight entry, editing, statistics, and goal functionality passed.</td></tr>
+            </table></div>
+            <h3>Instructor Feedback and Future Improvements</h3>
+            <p>My instructor recognized the date-range query, password hashing, non-destructive migration, and testing evidence as strengths. In response to feedback, I expanded my explanation of migration transactions, record ownership, and the trade-offs involved in password protection. I also identified the following areas for future evaluation rather than presenting unperformed tests as completed work.</p>
+            <p>Authentication performance: The 600,000 iterations increase the cost of password guessing but also require processing time during legitimate login and registration. I would measure repeated authentication attempts on representative devices and investigate moving hashing to a background executor so the interface remains responsive. These measurements and architectural changes have not been completed.</p>
+            <p>Larger datasets: I would populate a test database with increasing numbers of synthetic records and measure date-range retrieval and display performance. A composite index on user ID and date could improve retrieval, but it would also increase storage and write overhead. I have not benchmarked these changes.</p>
+            <p>Historical password storage: The original backup may contain plaintext passwords, and older database files or storage remnants may retain previous values. I would keep the backup private, exclude it from the public portfolio, and review backup retention and secure disposal procedures. I have not verified that all historical plaintext remnants have been eliminated.</p>
+            <h3>Course Outcomes</h3>
+            <p>Outcome 3 is demonstrated through the design of the parameterized date-range query and its integration with existing sorting and statistical algorithms. Outcome 4 is demonstrated through SQLite schema modification, migration, and practical testing using Android Studio. Outcome 5 is demonstrated through salted password hashing, parameterized queries, record ownership conditions, and removal of sensitive logging.</p>
+            <p>Outcome 2 is partially supported through my written narrative and communication of testing results. Outcome 1 is less directly demonstrated by this individual enhancement, although incorporating instructor feedback supports collaborative decision-making. My professional self-assessment and other portfolio materials will provide additional context for these outcomes.</p>
+            <p>Overall, this enhancement helped me understand how to maintain and protect existing information while improving an application. The functional tests provide evidence of improved reliability, but comprehensive security and performance testing remain future work.</p>
+        </section>
+        <section>
+            <h2>Project Files</h2>
+            <p>Artifact and narrative downloads will be added when the project files are published.</p>
+            <a class="button" href="algorithms.html">Previous: Algorithms and Data Structures</a>
+            <a class="button" href="index.html">Return to Home</a>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2026 Kaylee Anderson</p>
+        <p>Computer Science ePortfolio | SNHU</p>
+        <a href="https://github.com/k-a-anderson">GitHub Profile</a>
+    </footer>
+</body>
+</html>
